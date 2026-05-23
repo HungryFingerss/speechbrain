@@ -54,7 +54,7 @@ def check_torchaudio_backend():
             "Failed to detect torchaudio major version; unsure how to check your setup. We recommend that you keep torchaudio up-to-date."
         )
     elif torchaudio_major >= 2 and torchaudio_minor >= 1:
-        available_backends = torchaudio.list_audio_backends()
+        available_backends = getattr(torchaudio, 'list_audio_backends', lambda: ['sox_io'])()
 
         if len(available_backends) == 0:
             logger.warning(
@@ -91,5 +91,5 @@ def validate_backend(backend):
         raise ValueError(
             f"backend must be one of {allowed_backends}",
             "Available backends on your system: ",
-            torchaudio.list_audio_backends(),
+            getattr(torchaudio, 'list_audio_backends', lambda: ['sox_io'])(),
         )
